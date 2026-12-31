@@ -4,7 +4,9 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/services/api_service.dart';
 
 abstract class RemoteDataSource {
-  Future<Response> getNews(String sourceId);
+  Future<Response> getNews(String sourceId, int page);
+
+  Future<Response> searchNews(String query, int page);
 
   Future<Response> getSources(String categoryId);
 }
@@ -16,8 +18,11 @@ class RemoteDataSourceImp extends RemoteDataSource{
   RemoteDataSourceImp(this.apiService);
 
   @override
-  Future<Response<dynamic>> getNews(String sourceId) {
-    return apiService.dio.get("everything?sources=$sourceId");
+  Future<Response<dynamic>> getNews(String sourceId, int page) {
+    return apiService.dio.get(
+      "everything",
+      queryParameters: {"sources": sourceId, "pageSize": 20, "page": page},
+    );
   }
 
   @override
@@ -25,6 +30,14 @@ class RemoteDataSourceImp extends RemoteDataSource{
     return apiService.dio.get("top-headlines/sources",queryParameters: {
       "category":categoryId
     });
+  }
+
+  @override
+  Future<Response<dynamic>> searchNews(String query, int page) {
+    return apiService.dio.get(
+      "everything",
+      queryParameters: {"q": query, "pageSize": 20, "page": page},
+    );
   }
 
 }

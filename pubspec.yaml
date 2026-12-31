@@ -43,6 +43,7 @@ dependencies:
   flutter_bloc: ^9.1.1
   injectable:
   get_it:
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   flutter_test:

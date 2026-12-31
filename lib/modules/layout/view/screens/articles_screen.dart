@@ -1,10 +1,10 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:news_c20_online/modules/layout/view/cubit/cubit.dart';
 import 'package:news_c20_online/modules/layout/view/cubit/states.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../widegts/article_card.dart';
 
 class ArticlesScreen extends StatelessWidget {
   ArticlesScreen({super.key});
@@ -61,58 +61,27 @@ class ArticlesScreen extends StatelessWidget {
             var cubit = BlocProvider.of<LayoutCubit>(context);
             if (state is GetNewsSuccessState) {
               return Expanded(
-                child: ListView.separated(
-                  itemBuilder: (context, index) {
-                    return Container(
-                      padding: EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.white),
-                      ),
-                      child: Column(
-                        children: [
-                          CachedNetworkImage(
-                            imageUrl: cubit.articles[index].urlToImage ?? "",
-                            placeholder: (context, url) =>
-                                CircularProgressIndicator(),
-                            errorWidget: (context, url, error) =>
-                                Icon(Icons.error, color: Colors.red),
-                          ),
-                          // Image.network(cubit.articles[index].urlToImage ?? ""),
-                          SizedBox(height: 12),
-                          Text(
-                            cubit.articles[index].title ?? "",
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18,
-                            ),
-                          ),
-                          SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  "By : ${cubit.articles[index].author ?? ""}",
-                                  style: TextStyle(color: Colors.grey),
-                                ),
-                              ),
-                              Text(
-                                cubit.articles[index].publishedAt?.substring(
-                                      0,
-                                      10,
-                                    ) ??
-                                    "",
-                                style: TextStyle(color: Colors.grey),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.metrics.extentAfter < 300) {
+                      cubit.loadMore();
+                    }
+                    return false;
                   },
-                  separatorBuilder: (context, index) => SizedBox(height: 16),
-                  itemCount: cubit.articles.length,
+                  child: ListView.separated(
+                    key: ValueKey(cubit.selectedSource?.id),
+                    padding: const EdgeInsets.all(16),
+                    itemCount:
+                    cubit.articles.length + (cubit.loadingMore ? 1 : 0),
+                    separatorBuilder: (context, index) =>
+                    const SizedBox(height: 16),
+                    itemBuilder: (context, index) {
+                      if (index == cubit.articles.length) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      return ArticleCard(article: cubit.articles[index]);
+                    },
+                  ),
                 ),
               );
             } else if (state is GetNewsLoadingState) {
